@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: rwandaedapp-api
+    runtime: node
+    region: oregon
+    branch: main
+    buildCommand: >-
+      rm -rf app && mkdir -p app && unzip -q rwandaedapp-backend.zip -d app &&
+      cd app/rwandaedapp-backend &&
+      pnpm install --frozen-lockfile && pnpm build
+    startCommand: cd app/rwandaedapp-backend && pnpm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    # Optional persistent storage for generated files or operational artifacts.
+    # The LMS's durable application data remains in MySQL (DATABASE_URL).
+    # Persistent disks require a Render plan that supports disks.
+    disk:
+      name: rwandaedapp-api-data
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      # Enter deployment-specific values in Render when prompted.
+      - key: APP_BASE_URL
+        value: https://rwandaedapp-api.onrender.com
+      # Secret and environment-specific values are intentionally not committed.
+      - key: DATABASE_URL
+        sync: false
+      - key: MANUS_JWT_SECRET
+        sync: false
+      - key: MANUS_PROJECT_ID
+        sync: false
+      - key: MANUS_OAUTH_API_URL
+        sync: false
+      - key: OWNER_OPEN_ID
+        sync: false
+      - key: MANUS_API_URL
+        sync: false
+      - key: MANUS_API_KEY
+        sync: false
+      - key: PASSWORD_RESET_DELIVERY_URL
+        sync: false
